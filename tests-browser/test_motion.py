@@ -12,7 +12,7 @@ WA = r"^https://wa\.me/5531993326939\?text=.+"
 TITULOS = {
     "potencial": "O que um site bem feito muda",
     "como-funciona": "Como funciona",
-    "precos": "Escolha o site do tamanho do seu negócio",
+    "precos": "Três tamanhos de site, do simples ao sob medida",
     "duvidas": "Dúvidas comuns",
     "contato": "Vamos colocar seu negócio na tela de quem procura?",
 }

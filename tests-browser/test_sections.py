@@ -9,6 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui
 from playwright.sync_api import sync_playwright
 from helpers import ARGS, BASE, check, finish, page_at
 
+# Qualquer sinal de valor, parcela ou condição de pagamento (versão de apresentação não tem nenhum).
+VALOR = re.compile(r"R\$|parcel|sem juros|a partir de|\b\d{1,2}x\b", re.I)
+
 TINTA = "rgb(16, 38, 46)"
 CREME = "rgb(247, 241, 229)"
 LINHO = "rgb(236, 227, 208)"
@@ -120,8 +123,14 @@ def test_precos(browser):
     cards = page.locator("#precos article.plano")
     check("3 cartões de plano", cards.count() == 3, str(cards.count()))
     textos = [" ".join(cards.nth(i).text_content().split()) for i in range(cards.count())]
-    for i, valor in enumerate(["a partir de R$ 1.400", "a partir de R$ 2.600", "A combinar, conforme o projeto"]):
-        check(f"cartão {i}: '{valor}'", i < len(textos) and valor in textos[i], textos[i][:80] if i < len(textos) else "")
+    resumos = [
+        "Uma página bem feita para o seu negócio aparecer e receber chamadas.",
+        "Para quem quer interações próprias e um visual pensado para o seu tipo de negócio.",
+        "Para quem quer um momento marcante, com cena animada e elementos em 3D.",
+    ]
+    for i, resumo in enumerate(resumos):
+        check(f"cartão {i}: resumo '{resumo[:30]}'", i < len(textos) and resumo in textos[i], textos[i][:80] if i < len(textos) else "")
+        check(f"cartão {i}: sem valor nem parcela", i < len(textos) and not VALOR.search(textos[i]), textos[i][:80] if i < len(textos) else "")
     destaque = page.locator("#precos [data-destaque]")
     check("só um [data-destaque]", destaque.count() == 1, str(destaque.count()))
     if destaque.count() == 1:
@@ -136,13 +145,13 @@ def test_precos(browser):
     check("selo só uma vez", page.get_by_text("Recomendado").count() == 1)
     faixas = ["Essencial", "Profissional", "Sob medida"]
     botoes = page.locator("#precos a.plano-cta")
-    check("3 botões Quero este", botoes.count() == 3, str(botoes.count()))
+    check("3 botões Conversar sobre este", botoes.count() == 3, str(botoes.count()))
     for i in range(botoes.count()):
         b = botoes.nth(i)
         href = unquote(b.get_attribute("href") or "")
-        check(f"botão {i}: texto Quero este", "Quero este" in b.text_content())
+        check(f"botão {i}: texto Conversar sobre este", "Conversar sobre este" in b.text_content())
         check(f"botão {i}: wa.me", href.startswith("https://wa.me/5531993326939?text="), href)
-        check(f"botão {i}: mensagem com {faixas[i]}", f"plano {faixas[i]}" in href, href)
+        check(f"botão {i}: mensagem com {faixas[i]}", f"o tamanho {faixas[i]}." in href and "Vi o site de apresentação" in href, href)
         check(f"botão {i}: nova aba segura", b.get_attribute("target") == "_blank" and "noopener" in (b.get_attribute("rel") or ""))
     # Exemplos: links para os demos; o site01 pendente fica sem link.
     esperados = [
@@ -173,9 +182,8 @@ def test_precos(browser):
         rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()
         check("Profissional: rótulo Exemplos (plural)", rotulo == "Exemplos", rotulo)
         check("Sob medida: sem exemplos (decisão do Nicolas, 24/11/2026)", cards.nth(2).locator("li.plano-exemplo").count() == 0)
-        parcelas = [cards.nth(i).locator(".plano-parcela").text_content().strip() for i in range(3)]
-        check("parcelas: 5x, 10x sem juros e a consultar", parcelas == ["ou em até 5x sem juros", "ou em até 10x sem juros", "Parcelamento a consultar"], str(parcelas))
         check("faixa de confiança com 4 selos", page.locator(".confianca-item").count() == 4)
+        check("selo 'Você aprova antes de ir ao ar'", "Você aprova antes de ir ao ar" in page.locator(".confianca").text_content())
         alvo = cards.nth(0).locator("a.plano-demo").first.bounding_box()
         check("Essencial: alvo do link com 44 px", alvo is not None and alvo["height"] >= 43.5, str(alvo))
     corpo = page.evaluate("() => document.body.innerText.toLowerCase()")
@@ -229,7 +237,7 @@ def test_ambar_nunca_texto_no_claro(browser):
 def test_faq_sem_js(browser):
     context, page, errors = abrir_sem_js(browser)
     itens = page.locator("#duvidas details")
-    check("7 perguntas em <details>", itens.count() == 7, str(itens.count()))
+    check("9 perguntas em <details>", itens.count() == 9, str(itens.count()))
     alvo = page.locator("#duvidas details", has_text="Quanto tempo leva")
     resposta = alvo.locator("p", has_text="2 a 4 dias")
     check("resposta fechada no início", not resposta.is_visible())
@@ -287,11 +295,12 @@ def test_rodape_sem_redes(browser):
     check("rodapé com um link de WhatsApp", wa.count() == 1, str(wa.count()))
     if wa.count():
         check("WhatsApp do rodapé com a mensagem própria", "saber mais sobre os sites" in unquote(wa.get_attribute("href")))
+        check("rodapé: mensagem de quem veio da apresentação", "Vi o site de apresentação" in unquote(wa.get_attribute("href")))
     check("rodapé com o ano", "2026" in rodape.text_content())
     final = page.locator("#contato a.btn-primario")
     check("chamada final com botão", final.count() == 1)
     if final.count():
-        check("botão final com a mensagem 'final'", "na tela de quem procura" in unquote(final.get_attribute("href")))
+        check("botão final com a mensagem 'final'", "quero conversar sobre o meu negócio" in unquote(final.get_attribute("href")))
     context.close()
 
 
@@ -338,7 +347,7 @@ def test_flutuante_nao_cobre(browser):
             context.close()
             continue
         check(f"{tier}: nome acessível", f.get_attribute("aria-label") == "Falar no WhatsApp")
-        check(f"{tier}: mensagem flutuante", "Vim pelo site da Alcavo" in unquote(f.get_attribute("href")))
+        check(f"{tier}: mensagem flutuante", "tenho uma dúvida" in unquote(f.get_attribute("href")))
         check(f"{tier}: oculto no topo", page.evaluate(ESTADO_FLUTUANTE_JS)["oculto"])
         if tier == "completo":
             abrir_porta(page)
@@ -349,7 +358,7 @@ def test_flutuante_nao_cobre(browser):
             alvo = f"#precos article.plano:nth-of-type({i + 1}) a.plano-cta"
             rolar_ate(page, alvo, "end")
             ok = esperar(page, NAO_COBRE_JS, ["#precos a.plano-cta", alvo])
-            check(f"{tier}: não cobre o Quero este {i + 1}", ok, str(page.evaluate(ESTADO_FLUTUANTE_JS)))
+            check(f"{tier}: não cobre o Conversar sobre este {i + 1}", ok, str(page.evaluate(ESTADO_FLUTUANTE_JS)))
         # Subindo de volta para antes dos preços, ele reaparece (o observador solta os cartões).
         rolar_ate(page, "#como-funciona", "start")
         check(f"{tier}: volta a aparecer fora dos preços", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel"))
@@ -433,12 +442,29 @@ def test_costura_depois_da_porta(browser):
             context.close()
 
 
+def test_sem_valores_na_pagina(browser):
+    """Versão de apresentação: nenhum valor, parcela ou condição de pagamento visível ou lido por leitor de tela."""
+    for largura in (1440, 390):
+        for tier in ("completo", "leve", "estatico"):
+            context, page, errors = abrir(browser, largura, tier)
+            achados = page.evaluate(
+                "(fonte) => { const re = new RegExp(fonte, 'gi');"
+                " const textos = [document.body.textContent,"
+                " ...[...document.querySelectorAll('[aria-label],[title],[alt]')].map((e) => [e.getAttribute('aria-label'), e.title, e.getAttribute('alt')].join(' '))];"
+                " return textos.join(' ').match(re) || []; }",
+                VALOR.pattern,
+            )
+            check(f"{largura}px {tier}: sem valor, parcela nem 'a partir de'", achados == [], str(achados))
+            context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(args=ARGS)
         for teste in (
             test_ancoras_ordem_e_fundos,
             test_precos,
+            test_sem_valores_na_pagina,
             test_numeros_em_tinta,
             test_ambar_nunca_texto_no_claro,
             test_faq_sem_js,

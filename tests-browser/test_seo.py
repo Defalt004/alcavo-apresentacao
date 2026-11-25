@@ -12,11 +12,18 @@ with sync_playwright() as p:
 
     r = api.get(BASE + "robots.txt")
     check("robots.txt 200 text/plain", r.status == 200 and "text/plain" in r.headers.get("content-type", ""))
-    check("robots.txt aponta o sitemap", "Sitemap: " in r.text() and "/sitemap.xml" in r.text())
+    check("robots.txt bloqueia tudo e não tem sitemap", "Disallow: /" in r.text() and "Sitemap" not in r.text())
 
     r = api.get(BASE + "sitemap.xml")
-    check("sitemap.xml 200 xml", r.status == 200 and "xml" in r.headers.get("content-type", ""))
-    check("sitemap.xml tem urlset", "<urlset" in r.text() and "<loc>" in r.text())
+    check("sitemap.xml não existe (fora do Google)", r.status == 404, str(r.status))
+
+    for largura in (1440, 390):
+        context, page, errors = page_at(browser, largura, "")
+        check(f"{largura}: meta robots noindex, nofollow", page.locator('meta[name="robots"]').get_attribute("content") == "noindex, nofollow")
+        og = {p: page.locator(f'meta[property="{p}"]').get_attribute("content") for p in ("og:url", "og:image", "og:title", "og:description")}
+        check(f"{largura}: og:url e og:image absolutos", og["og:url"].startswith("https://") and og["og:image"].startswith("https://"), str(og))
+        check(f"{largura}: og:title e og:description presentes", bool(og["og:title"]) and 50 < len(og["og:description"]) <= 155, str(og))
+        context.close()
 
     r = api.get(BASE + "share.jpg")
     check("share.jpg 200 image/jpeg", r.status == 200 and r.headers.get("content-type") == "image/jpeg")
