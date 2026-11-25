@@ -12,8 +12,15 @@ test('vercel.json é igual à saída do gerador', () => {
   assert.equal(raw, JSON.stringify(buildVercelConfig(tracking), null, 2) + '\n');
 });
 
-test('vercel.json não tem noindex', () => {
-  assert.ok(!/noindex/i.test(raw));
+test('vercel.json não redireciona domínio antigo e manda noindex em todas as páginas', () => {
+  assert.ok(!('redirects' in cfg));
+  const geral = cfg.headers.find((h) => h.source === '/(.*)').headers;
+  const robots = geral.find((h) => h.key === 'X-Robots-Tag');
+  assert.equal(robots.value, 'noindex, nofollow');
+});
+
+test('CSP gerada não libera o Facebook (Pixel desligado)', () => {
+  assert.ok(!/facebook/i.test(raw));
 });
 
 test('vercel.json tem os 4 cabeçalhos de segurança e a CSP gerada', () => {

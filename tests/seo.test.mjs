@@ -1,23 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { buildRobots, buildSitemap } from '../scripts/gen-seo.mjs';
+import { buildRobots } from '../scripts/gen-seo.mjs';
 import { SITE_URL } from '../src/config/site.js';
 
 const lerPublic = (nome) => readFileSync(new URL('../public/' + nome, import.meta.url), 'utf8');
 
-test('robots.txt é igual à saída do gerador e aponta o sitemap', () => {
+test('robots.txt é igual à saída do gerador e bloqueia tudo, sem sitemap', () => {
   const raw = lerPublic('robots.txt');
   assert.equal(raw, buildRobots(SITE_URL));
-  assert.ok(raw.includes(`Sitemap: ${SITE_URL}/sitemap.xml`));
-  assert.ok(raw.includes('Allow: /'));
-  assert.ok(!/Disallow:\s*\//.test(raw));
+  assert.match(raw, /Disallow:\s*\//);
+  assert.ok(!/Sitemap:/i.test(raw));
 });
 
-test('sitemap.xml é igual à saída do gerador e tem a página inicial', () => {
-  const raw = lerPublic('sitemap.xml');
-  assert.equal(raw, buildSitemap(SITE_URL));
-  assert.ok(raw.includes(`<loc>${SITE_URL}/</loc>`));
+test('não existe sitemap.xml (versão de apresentação fora do Google)', () => {
+  assert.ok(!existsSync(new URL('../public/sitemap.xml', import.meta.url)));
 });
 
 test('favicon.svg existe e usa o símbolo da marca', () => {
@@ -57,7 +54,7 @@ function meta(html, attr, nome) {
   return m[0].match(/content="([^"]*)"/)[1].replace(/&amp;/g, '&');
 }
 
-test('dist/index.html tem og, canonical absolutos e sem noindex', { skip: distSkip }, () => {
+test('dist/index.html tem og e canonical absolutos e noindex, nofollow', { skip: distSkip }, () => {
   const html = readFileSync(distIndex, 'utf8');
   assert.ok(meta(html, 'property', 'og:url').startsWith(SITE_URL));
   const imagem = meta(html, 'property', 'og:image');
@@ -72,7 +69,8 @@ test('dist/index.html tem og, canonical absolutos e sem noindex', { skip: distSk
   const canonical = html.match(/<link[^>]*rel="canonical"[^>]*>/);
   assert.ok(canonical, 'canonical ausente');
   assert.ok(canonical[0].match(/href="([^"]*)"/)[1].startsWith(SITE_URL));
-  assert.ok(!/noindex/i.test(html));
+  assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.ok(!/facebook|fbq/i.test(html), 'Pixel deve estar desligado');
   assert.match(html, /<title[^>]*>Alcavo · Sites para negócios locais<\/title>/);
   assert.ok(html.includes('rel="icon"') && html.includes('/favicon.svg'));
 });

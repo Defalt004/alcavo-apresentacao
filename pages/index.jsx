@@ -4,7 +4,7 @@ import { SITE_URL } from '../src/config/site.js';
 
 const titulo = 'Alcavo · Sites para negócios locais';
 const descricao =
-  'A Alcavo cria o site de padarias, clínicas, oficinas e lojas, com cuidado de verdade, e coloca tráfego pago quando você quiser.';
+  'Veja exemplos de sites que a Alcavo cria para negócios locais. Role a página, conheça os tamanhos e tire suas dúvidas pelo WhatsApp.';
 const imagem = `${SITE_URL}/share.jpg`;
 const alt = 'Alcavo: seu negócio no ar, com cara de quem sabe o que faz.';
 
@@ -14,6 +14,7 @@ export default function Home() {
       <Head>
         <title>{titulo}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
         <meta name="description" content={descricao} />
         <link rel="canonical" href={`${SITE_URL}/`} />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
