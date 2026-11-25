@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-Construído localmente na branch `main` do repositório próprio do Site06. **Não publicado**: não há push, repositório remoto nem projeto na Vercel. Verificado na prévia local (porta 4181) e no Docker Desktop (veja o fim deste arquivo).
+Publicado em 25/11/2026: repositório privado `Defalt004/alcavo-apresentacao` no GitHub e projeto `alcavo-apresentacao` na Vercel (time Nicolas), produção em `https://alcavo-apresentacao.vercel.app`. Deploy automático a cada push na `main`. Conferido no endereço público: 200, `X-Robots-Tag: noindex, nofollow`, `meta robots`, `og:url` e `og:image` absolutos, `robots.txt` com `Disallow: /`, sem sitemap e sem valores. Verificado também no Docker Desktop (porta 8096) com a suíte de navegador completa.
 
 ## Por que existe
 
@@ -20,7 +20,7 @@ Nicolas vai mandar o link em mensagens de primeiro contato a donos de negócios 
 
 ## Pendências
 
-1. Publicar só a pedido de Nicolas: criar o projeto na Vercel e o repositório privado no GitHub, **atualizar `SITE_URL`** em `src/config/site.js` para a URL real (og:url, og:image e canonical dependem dela), rodar `npm run build`, repetir a prévia no Docker e conferir a URL pública (prévia do link no WhatsApp inclusive).
+1. ~~Publicar~~ **Feito em 25/11/2026.** `SITE_URL` já aponta para `https://alcavo-apresentacao.vercel.app` (domínio atribuído ao projeto). Falta só testar a prévia do link no WhatsApp.
 2. Nicolas revisar os textos novos (resumos dos tamanhos, FAQ, selo).
 3. Quando o site01 reformado tiver URL própria, decidir se entra aqui também (hoje o Essencial lista só a Véspera).
 4. Os placements `preco-*` mantêm o nome por compatibilidade; renomear exige ajustar `src/lib/whatsapp.js`, `tests/` e `tests-browser/`.
