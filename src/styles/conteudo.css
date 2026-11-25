@@ -205,27 +205,11 @@
 .plano h3 {
   font-size: 24px;
 }
-.plano-preco {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 18px 0 24px;
-}
-.plano-de {
+/* Resumo no lugar do preço (versão de apresentação): sem valores. */
+.plano-resumo {
+  margin: 14px 0 24px;
   font-weight: 700;
-  font-size: 13px;
   line-height: 1.4;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--cinza-azulado);
-}
-.plano-valor {
-  font-family: var(--font-titulo);
-  font-weight: 600;
-  font-size: 44px;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
   color: var(--tinta);
 }
 .plano-itens {
@@ -254,11 +238,6 @@
 /* Sem exemplos (Sob medida): o botão continua no pé do cartão. */
 .plano-itens:last-of-type + .plano-cta {
   margin-top: auto;
-}
-.plano-parcela {
-  margin: -14px 0 24px;
-  font-weight: 700;
-  color: var(--tinta);
 }
 /* Faixa de confiança: bloco Tinta com ícones Âmbar (Âmbar só sobre Tinta). */
 .confianca {
@@ -326,12 +305,6 @@
 }
 .plano-exemplo-seg {
   color: var(--cinza-azulado);
-}
-.plano-valor-texto {
-  font-size: 22px;
-  line-height: 1.25;
-  letter-spacing: 0;
-  white-space: normal;
 }
 .plano-demo {
   flex-basis: 100%;

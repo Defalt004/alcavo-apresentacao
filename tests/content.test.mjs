@@ -2,10 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hero, demos, potencial, passos, planos, faq, chamadaFinal } from '../src/content.js';
 
-test('três planos: 1200, 2600 e sob medida a combinar', () => {
-  assert.deepEqual(planos.map(p => [p.id, p.preco, p.destaque]),
-    [['essencial', 1400, false], ['profissional', 2600, true], ['sob-medida', null, false]]);
-  assert.match(planos.find(p => p.id === 'sob-medida').precoTexto, /combinar/);
+test('três tamanhos de site: Essencial, Profissional (destaque) e Sob medida', () => {
+  assert.deepEqual(planos.map(p => [p.id, p.destaque]),
+    [['essencial', false], ['profissional', true], ['sob-medida', false]]);
 });
 test('demos: quatro sites prontos, sem espaço em breve', () => {
   assert.deepEqual(demos.map(d => d.url), [
@@ -22,7 +21,8 @@ test('exemplos dos planos apontam para ids de demos existentes', () => {
   for (const p of planos) for (const e of p.exemplos) assert.ok(ids.includes(e), e);
 });
 test('FAQ com as respostas do Nicolas', () => {
-  assert.equal(faq.length, 7);
+  assert.equal(faq.length, 9);
+  assert.match(faq.find(f => /Quanto custa/.test(f.pergunta)).resposta, /valor/);
   assert.match(faq.find(f => /Quanto tempo/.test(f.pergunta)).resposta, /2 a 4 dias/);
   assert.match(faq.find(f => /fotos/.test(f.pergunta)).resposta, /ilustrativas/);
 });
@@ -35,5 +35,5 @@ test('sem jargão proibido no texto', () => {
 test('FAQ usa a voz de "a gente", sem "eu ajudo"', () => {
   const texto = faq.map(f => f.resposta).join(' ');
   assert.ok(!/eu ajudo/i.test(texto));
-  assert.match(faq[0].resposta, /a gente ajuda/);
+  assert.match(faq.find(f => /domínio e hospedagem/.test(f.pergunta)).resposta, /a gente ajuda/);
 });

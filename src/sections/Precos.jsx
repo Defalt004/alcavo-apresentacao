@@ -19,10 +19,10 @@ const ICONES = {
       <path d="M11.5 12H21M17 12v3M20 12v2" />
     </>
   ),
-  parcelas: (
+  aprova: (
     <>
-      <rect x="3" y="6" width="18" height="12" rx="2" />
-      <path d="M3 10h18M7 15h4" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12l3 3 5-6" />
     </>
   ),
   conversa: <path d="M4 5h16v11H9l-5 4V5z" />,
@@ -75,17 +75,7 @@ export default function Precos() {
               >
                 {p.destaque && <p className="plano-selo">Recomendado</p>}
                 <h3 id={`plano-${p.id}`}>{p.nome}</h3>
-                <p className="plano-preco">
-                  {p.preco == null ? (
-                    <span className="plano-valor plano-valor-texto">{p.precoTexto}</span>
-                  ) : (
-                    <>
-                      <span className="plano-de">a partir de</span>{' '}
-                      <span className="plano-valor">R$ {p.preco.toLocaleString('pt-BR')}</span>
-                    </>
-                  )}
-                </p>
-                <p className="plano-parcela">{p.parcela}</p>
+                <p className="plano-resumo">{p.resumo}</p>
                 <ul className="plano-itens">
                   {p.itens.map((item) => (
                     <li key={item}>{item}</li>
@@ -108,9 +98,9 @@ export default function Precos() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Quero este
+                  Conversar sobre este
                   <Seta />
-                  <span className="sr-only"> (plano {p.nome}, abre o WhatsApp)</span>
+                  <span className="sr-only"> (tamanho {p.nome}, abre o WhatsApp)</span>
                 </a>
               </article>
             );

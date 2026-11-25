@@ -3,7 +3,7 @@ export const hero = {
   titulo: 'Seu negócio no ar, com cara de quem sabe o que faz.',
   subtitulo:
     'Criamos o site da sua padaria, clínica, oficina ou loja com cuidado de verdade. Quando você quiser, também colocamos tráfego pago para os clientes chegarem.',
-  botao: 'Quero meu site',
+  botao: 'Tirar uma dúvida',
   placement: 'topo',
 };
 
@@ -91,8 +91,7 @@ export const planos = [
   {
     id: 'essencial',
     nome: 'Essencial',
-    preco: 1400,
-    parcela: 'ou em até 5x sem juros',
+    resumo: 'Uma página bem feita para o seu negócio aparecer e receber chamadas.',
     itens: ['Página única', 'Fotos do seu negócio', 'Animação leve', 'Botão de WhatsApp'],
     exemplos: ['vespera'],
     destaque: false,
@@ -101,8 +100,7 @@ export const planos = [
   {
     id: 'profissional',
     nome: 'Profissional',
-    preco: 2600,
-    parcela: 'ou em até 10x sem juros',
+    resumo: 'Para quem quer interações próprias e um visual pensado para o seu tipo de negócio.',
     itens: [
       'Tudo do Essencial',
       'Interações próprias, como o orçamento montável',
@@ -115,9 +113,7 @@ export const planos = [
   {
     id: 'sob-medida',
     nome: 'Sob medida',
-    preco: null,
-    precoTexto: 'A combinar, conforme o projeto',
-    parcela: 'Parcelamento a consultar',
+    resumo: 'Para quem quer um momento marcante, com cena animada e elementos em 3D.',
     itens: [
       'Tudo do Profissional',
       'Cena animada pela rolagem',
@@ -132,13 +128,22 @@ export const planos = [
 
 export const faq = [
   {
+    pergunta: 'Quanto custa?',
+    resposta: 'Depende do tamanho do site. A gente passa o valor na conversa pelo WhatsApp, sem compromisso.',
+  },
+  {
+    pergunta: 'Isso serve para o meu tipo de negócio?',
+    resposta:
+      'Se os seus clientes procuram você na sua cidade, sim. Os exemplos acima mostram jeitos diferentes de contar a história de um negócio, de clínica a buffet.',
+  },
+  {
     pergunta: 'Preciso ter domínio e hospedagem?',
     resposta: 'Sim. Eles ficam no seu nome, e a gente ajuda você a contratar.',
   },
   {
     pergunta: 'Quanto tempo leva?',
     resposta:
-      'Em média de 2 a 4 dias, a depender do plano e da estrutura do site.',
+      'Em média de 2 a 4 dias, a depender do tamanho e da estrutura do site.',
   },
   {
     pergunta: 'Preciso ter fotos e textos?',
@@ -171,8 +176,8 @@ export const comoFunciona = {
 };
 
 export const precos = {
-  titulo: 'Escolha o site do tamanho do seu negócio',
-  texto: 'Três faixas, da página simples à cena animada. Cada uma com exemplos para você ver.',
+  titulo: 'Três tamanhos de site, do simples ao sob medida',
+  texto: 'Cada tamanho tem exemplos para você ver. O valor a gente passa na conversa, sem compromisso.',
 };
 
 // Selos de confiança: só afirmações que valem hoje (sem garantia nem prazo de devolução inventados).
@@ -188,9 +193,9 @@ export const confianca = [
     texto: 'Domínio e hospedagem ficam com você. O site é seu.',
   },
   {
-    icone: 'parcelas',
-    titulo: 'Parcelado sem juros',
-    texto: 'Essencial em até 5x e Profissional em até 10x, sem juros.',
+    icone: 'aprova',
+    titulo: 'Você aprova antes de ir ao ar',
+    texto: 'Você vê o site pronto e pede os ajustes pelo WhatsApp. Nada vai ao ar sem a sua aprovação.',
   },
   {
     icone: 'conversa',
