@@ -1,0 +1,391 @@
+/*
+ * Topo e porta. Sem data-tier (sem JavaScript) e em 'estatico' a porta já está aberta: o topo e as
+ * demonstrações ficam um embaixo do outro, tudo visível. Em 'completo' o JavaScript
+ * escreve o estado e o transform do arco. Em 'leve' (toque) a seção é fixada por CSS e o navegador
+ * anima as mesmas peças com a rolagem (amostras de doorState em lib/doorFrames.js).
+ * Só transform e opacity animam, com uma exceção do controlador (R10): o border-radius do arco.
+ */
+.door {
+  --open: 1;
+  --radius: 0;
+  --hero-text: 1; /* padrão visível: sem JavaScript o H1 nunca some, mesmo fora da guarda de data-tier */
+  --inside: 1;
+  --gutter: clamp(16px, 5.5vw, 80px);
+  position: relative;
+}
+
+/* O envoltório só vale no leve (fixação). Nos demais níveis não participa do layout. */
+.door-unit {
+  display: contents;
+}
+
+/* Palco do topo: Tinta, uma tela. */
+.door-stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--tinta);
+  color: var(--creme);
+}
+.door-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.door[data-tier='completo'] .door-stage {
+  height: 100vh;
+}
+/* Leve: o palco é tão alto quanto a janela com a barra do navegador recolhida (lvh), para não abrir
+   faixa clara embaixo enquanto a seção está fixa. A moldura (conteúdo e arco) segue em svh. */
+.door[data-tier='leve'] .door-stage {
+  height: 100vh;
+  height: 100lvh;
+}
+/* O conteúdo cabe na tela pequena do celular (com a barra de endereço aberta). */
+.door[data-tier='completo'] .door-frame,
+.door[data-tier='leve'] .door-frame {
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+}
+
+/* Cabeçalho */
+.site-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px var(--gutter);
+}
+.site-header-logo {
+  display: inline-flex;
+  border-radius: 6px;
+  color: var(--creme);
+  text-decoration: none;
+}
+.site-header-logo:focus-visible,
+.door-stage .btn:focus-visible {
+  outline: 2px solid var(--creme);
+  outline-offset: 4px;
+}
+.site-header .btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  font-size: 16px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--logo-size) * 0.28);
+}
+.logo-mark {
+  display: block;
+  flex: none;
+}
+.logo-name {
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: calc(var(--logo-size) * 0.8);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--creme);
+}
+
+/* Texto à esquerda, arco à direita, de pé no chão do palco. */
+.door-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+  padding: 0 var(--gutter);
+}
+.door-hero {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  padding-bottom: 6vh;
+}
+.door-rotulo {
+  margin: 0 0 20px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ambar);
+}
+.door-hero h1 {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--creme);
+  text-wrap: balance;
+}
+.door-sub {
+  max-width: 34em;
+  margin: 24px 0 36px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--cinza-claro);
+}
+
+.door-slot {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+/* O arco do logo (30 x 34): Âmbar, com o vão em Creme. Tamanho fixo; cresce só por transform. */
+.door-arch {
+  position: relative;
+  height: min(68vh, 45vw, 640px);
+  aspect-ratio: 30 / 34;
+  background: var(--ambar);
+  border-radius: 50% 50% 0 0 / 44.12% 44.12% 0 0;
+  transform-origin: 50% 100%;
+}
+.door-way {
+  position: absolute;
+  top: 26.47%;
+  right: 30%;
+  bottom: 0;
+  left: 30%;
+  background: var(--creme);
+  border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+  transform-origin: 50% 100%;
+}
+
+.door-hint {
+  display: none;
+}
+
+/* Completo: o estado vem das variáveis. */
+/* border-radius animado: exceção registrada pelo controlador (R10), só no arco e no vão; o resto só transform/opacity. */
+.door[data-tier='completo'] .door-arch {
+  border-radius: calc(50% * var(--radius)) calc(50% * var(--radius)) 0 0 / calc(44.12% * var(--radius))
+    calc(44.12% * var(--radius)) 0 0;
+}
+.door[data-tier='completo'] .door-way {
+  border-radius: calc(50% * var(--radius)) calc(50% * var(--radius)) 0 0 / calc(24% * var(--radius))
+    calc(24% * var(--radius)) 0 0;
+}
+.door[data-tier='completo'] .door-hero {
+  opacity: var(--hero-text);
+  transform: translate3d(0, calc((1 - var(--hero-text)) * -32px), 0);
+}
+/* Leve (toque): a seção fica fixa por 220% da altura da tela (sticky) e o navegador anima as peças
+   junto com a rolagem. Os @keyframes porta-* são gerados por JavaScript (lib/doorFrames.js) a partir
+   de doorState, os mesmos valores do completo. Fora do leve o envoltório não existe no layout. */
+.door[data-tier='leve'] .door-unit {
+  display: block;
+  position: sticky;
+  top: 0;
+}
+.door[data-tier='leve']::after {
+  content: '';
+  display: block;
+  height: var(--porta-distancia, 0px);
+}
+.door[data-tier='leve'] .door-inside {
+  position: relative;
+  z-index: 2;
+  margin-top: -100vh;
+  margin-top: -100lvh;
+  transform-origin: 50% 0;
+}
+.door[data-door-driver='scroll-css'] :is(.door-arch, .door-way, .door-hero:not(:focus-within), .site-header, .door-inside) {
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(root block);
+  animation-range: 0px var(--porta-distancia);
+}
+.door[data-door-driver='scroll-css'] .door-arch {
+  animation-name: porta-arco;
+}
+.door[data-door-driver='scroll-css'] .door-way {
+  animation-name: porta-vao;
+}
+.door[data-door-driver='scroll-css'] .door-hero:not(:focus-within) {
+  animation-name: porta-texto;
+}
+.door[data-door-driver='scroll-css'] .site-header {
+  animation-name: porta-cabecalho;
+}
+.door[data-door-driver='scroll-css'] .door-inside {
+  animation-name: porta-dentro;
+}
+/* Sem scroll timeline: o JavaScript escolhe a amostra mais próxima e a transição suaviza a troca. */
+.door[data-door-driver='transicao'] :is(.door-arch, .door-way, .door-inside) {
+  transition: transform 160ms ease-out, border-radius 160ms ease-out, opacity 160ms linear;
+}
+.door[data-door-driver='transicao'] :is(.door-hero, .site-header) {
+  transition: transform 160ms ease-out, opacity 160ms linear;
+}
+.door[data-tier='completo'] .site-header,
+.door[data-tier='completo'] .door-hint {
+  opacity: var(--hero-text);
+}
+/* Durante a trava, as demonstrações crescem a partir do topo do vão. */
+.door[data-tier='completo'] .door-inside {
+  position: relative;
+  z-index: 2;
+  opacity: var(--inside);
+  margin-top: -100vh;
+  transform-origin: 50% 0;
+}
+.door[data-hero-off] .door-hero,
+.door[data-hero-off] .site-header {
+  pointer-events: none;
+}
+.door[data-inside-off] .door-inside {
+  pointer-events: none;
+}
+
+/* Dica de rolagem (só no completo, no desktop). */
+.door[data-tier='completo'] .door-hint {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 28px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cinza-claro);
+}
+.door-hint-line {
+  position: relative;
+  width: 2px;
+  height: 32px;
+  overflow: hidden;
+  background: rgba(185, 199, 198, 0.25);
+}
+.door-hint-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ambar);
+  transform: translateY(-100%);
+  animation: door-hint 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes door-hint {
+  0% {
+    transform: translateY(-100%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Celular: o arco fica embaixo do texto, inteiro na tela. */
+@media (max-width: 699px) {
+  .site-header {
+    padding: 16px var(--gutter);
+  }
+  .door-main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-top: 8px;
+  }
+  .door-hero {
+    padding-bottom: 0;
+  }
+  .door-rotulo {
+    margin-bottom: 14px;
+  }
+  .door-hero h1 {
+    font-size: 38px;
+  }
+  .door-sub {
+    margin: 16px 0 24px;
+  }
+  .door-slot {
+    flex: 1 1 0;
+    min-height: 0;
+    padding-top: 24px;
+  }
+  /* Altura pela tela (vale também no estático, onde o palco não tem altura fixa). */
+  .door-arch {
+    height: clamp(120px, calc(100svh - 470px), 300px);
+    max-height: 100%;
+  }
+  .door[data-tier='completo'] .door-hint {
+    display: none;
+  }
+}
+
+/* Celular baixo: o arco e os espaços encolhem; o H1 fica no mínimo do guia (36 px, R11). */
+@media (max-width: 699px) and (max-height: 760px) {
+  .site-header {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .door-rotulo {
+    margin-bottom: 10px;
+  }
+  .door-hero h1 {
+    font-size: 36px;
+  }
+  .door-sub {
+    margin: 12px 0 20px;
+    font-size: 17px;
+  }
+  .door-slot {
+    padding-top: 16px;
+  }
+  .door-arch {
+    height: clamp(120px, calc(100svh - 430px), 300px);
+  }
+}
+
+/* Tela larga e baixa (celular deitado, janela baixa): título, subtítulo e botão precisam caber no palco. */
+@media (min-width: 700px) and (max-height: 560px) {
+  .site-header {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .door-hero {
+    padding-bottom: 0;
+  }
+  .door-rotulo {
+    margin-bottom: 8px;
+  }
+  .door-hero h1 {
+    font-size: 36px;
+  }
+  .door-sub {
+    margin: 10px 0 16px;
+    font-size: 16px;
+  }
+  .door[data-tier='completo'] .door-hint {
+    display: none;
+  }
+}
+@media (min-width: 700px) and (max-height: 420px) {
+  .door-rotulo {
+    display: none;
+  }
+  .door-sub {
+    margin: 8px 0 12px;
+  }
+}
