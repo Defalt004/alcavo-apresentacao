@@ -9,10 +9,15 @@ test('monta wa.me só com dígitos e texto codificado', () => {
 test('todo placement tem mensagem e usa o número da Alcavo', () => {
   for (const p of PLACEMENTS) assert.match(contactHref(p), /^https:\/\/wa\.me\/5531993326939\?text=.+/);
 });
-test('mensagens de preço citam a faixa', () => {
-  assert.match(decodeURIComponent(contactHref('preco-essencial')), /Essencial/);
-  assert.match(decodeURIComponent(contactHref('preco-profissional')), /Profissional/);
-  assert.match(decodeURIComponent(contactHref('preco-sob-medida')), /Sob medida/);
+const texto = (p) => decodeURIComponent(new URL(contactHref(p)).searchParams.get('text'));
+test('toda mensagem diz que veio do site de apresentação', () => {
+  for (const p of PLACEMENTS) assert.ok(texto(p).startsWith('Olá! Vi o site de apresentação da Alcavo'), p);
+});
+test('mensagens dos tamanhos citam o tamanho, sem a palavra plano', () => {
+  assert.ok(texto('preco-essencial').endsWith('o tamanho Essencial.'));
+  assert.ok(texto('preco-profissional').endsWith('o tamanho Profissional.'));
+  assert.ok(texto('preco-sob-medida').endsWith('o tamanho Sob medida.'));
+  for (const p of PLACEMENTS) assert.doesNotMatch(texto(p), /plano/i, p);
 });
 test('placement desconhecido lança erro', () => { assert.throws(() => contactHref('x')); });
 

@@ -12,14 +12,14 @@ export const PLACEMENTS = [
 ];
 
 const MENSAGENS = {
-  cabecalho: 'Olá! Vi o site da Alcavo e quero conversar sobre o site do meu negócio.',
-  topo: 'Olá! Quero um site para o meu negócio. Pode me explicar como funciona?',
-  'preco-essencial': 'Olá! Tenho interesse no plano Essencial. Pode me passar mais detalhes?',
-  'preco-profissional': 'Olá! Tenho interesse no plano Profissional. Pode me passar mais detalhes?',
-  'preco-sob-medida': 'Olá! Tenho interesse no plano Sob medida. Pode me passar mais detalhes?',
-  final: 'Olá! Quero colocar meu negócio na tela de quem procura. Vamos conversar?',
-  flutuante: 'Olá! Vim pelo site da Alcavo e tenho uma dúvida.',
-  rodape: 'Olá! Quero saber mais sobre os sites da Alcavo.',
+  cabecalho: 'Olá! Vi o site de apresentação da Alcavo e quero conversar sobre o site do meu negócio.',
+  topo: 'Olá! Vi o site de apresentação da Alcavo e tenho uma dúvida.',
+  'preco-essencial': 'Olá! Vi o site de apresentação da Alcavo e quero saber mais sobre o tamanho Essencial.',
+  'preco-profissional': 'Olá! Vi o site de apresentação da Alcavo e quero saber mais sobre o tamanho Profissional.',
+  'preco-sob-medida': 'Olá! Vi o site de apresentação da Alcavo e quero saber mais sobre o tamanho Sob medida.',
+  final: 'Olá! Vi o site de apresentação da Alcavo e quero conversar sobre o meu negócio.',
+  flutuante: 'Olá! Vi o site de apresentação da Alcavo e tenho uma dúvida.',
+  rodape: 'Olá! Vi o site de apresentação da Alcavo e quero saber mais sobre os sites da Alcavo.',
 };
 
 export function whatsappUrl(number, text) {
