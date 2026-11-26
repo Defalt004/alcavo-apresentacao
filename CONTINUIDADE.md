@@ -2,7 +2,7 @@
 
 Última atualização: 26/11/2026.
 
-## Ideias da Flash Sites (26/11/2026, branch `ideias-flash`, ainda não aplicada na `main` nem publicada)
+## Ideias da Flash Sites (26/11/2026, publicado na `main` e na Vercel)
 
 Depois de analisar flashsitesdigital.com, Nicolas escolheu nos mockups (`.superpowers/brainstorm/`): demonstrações mescladas PC + celular, tabela do que cada tamanho inclui (sem o LUSTRO como exemplo do Sob medida) e "Quem faz o seu site" sem foto. Ficaram de fora o campo que vira mensagem, o "Copiar número" e os selos de contrato/nota fiscal. Spec: `docs/superpowers/specs/2026-11-26-ideias-flash-design.md`. Plano: `docs/superpowers/plans/2026-11-26-ideias-flash.md`. **Nicolas pretende levar essas peças ao site oficial com preços**: o `Comparativo` já mostra uma linha "Investimento" se todo plano tiver `precoTexto`.
 
@@ -10,6 +10,7 @@ Depois de analisar flashsitesdigital.com, Nicolas escolheu nos mockups (`.superp
 - Tabela no celular: primeira coluna fixa, rolagem lateral só dentro do bloco e dica "Arraste a tabela para o lado".
 - Verificado em 26/11/2026: `npm test` 89/89; suíte de navegador completa (564 PASS) no servidor 4181 e no Docker Desktop (porta 8081, build de produção); conferência manual no contêiner em 1440 px (hover) e 390 px (porta pela rolagem), sem erro de console e com layout de 390 px.
 - Pendências menores da revisão: imagem de PC do primeiro card baixa no celular mesmo escondida (~120 KB); depois de girar o celular as telas não descem de novo; célula "–" de exemplos sem texto para leitor de tela.
+- Exemplos da tabela (Véspera, Confete, Ana & Lucas) levam à demonstração correspondente, com rolagem suave pelo Lenis. Os cartões dos tamanhos estão desativados (`MOSTRAR_CARTOES = false` em `src/sections/Precos.jsx`), código mantido.
 - Capturas `full_page` do Playwright sem GPU mostram as molduras escuras; na janela normal aparecem certas (limite do ambiente).
 
 ## Estado atual
