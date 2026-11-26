@@ -9,22 +9,15 @@ export const hero = {
 
 export const demos = [
   {
-    id: 'lustro',
-    nome: 'LUSTRO',
-    segmento: 'Estética automotiva',
-    destaque: 'Uma cena em 3D que acompanha a rolagem da página.',
-    url: 'https://lustro-seven.vercel.app/',
-    imagem: '/demos/lustro.webp',
-    pendente: false,
-  },
-  {
     id: 'vespera',
     nome: 'Véspera Skin Lab',
     segmento: 'Clínica de estética',
     destaque: 'Agenda para o cliente escolher o horário.',
     url: 'https://vespera-skin-lab.vercel.app/',
-    imagem: '/demos/vespera.webp',
-    alturaImagem: 646,
+    imagemPc: '/demos/vespera-pc.webp',
+    alturaPc: 2539,
+    imagemCel: '/demos/vespera-cel.webp',
+    alturaCel: 3400,
     pendente: false,
   },
   {
@@ -33,7 +26,10 @@ export const demos = [
     segmento: 'Festas e buffet',
     destaque: 'Orçamento que o cliente monta sozinho.',
     url: 'https://site03-confete.vercel.app/',
-    imagem: '/demos/confete.webp',
+    imagemPc: '/demos/confete-pc.webp',
+    alturaPc: 3152,
+    imagemCel: '/demos/confete-cel.webp',
+    alturaCel: 3400,
     pendente: false,
   },
   {
@@ -42,7 +38,22 @@ export const demos = [
     segmento: 'Clínica odontológica',
     destaque: 'Antes e depois do clareamento, com divisor arrastável.',
     url: 'https://dentista-pied.vercel.app/',
-    imagem: '/demos/ana-lucas.webp',
+    imagemPc: '/demos/ana-lucas-pc.webp',
+    alturaPc: 4500,
+    imagemCel: '/demos/ana-lucas-cel.webp',
+    alturaCel: 3400,
+    pendente: false,
+  },
+  {
+    id: 'lustro',
+    nome: 'LUSTRO',
+    segmento: 'Estética automotiva',
+    destaque: 'Uma cena em 3D que acompanha a rolagem da página.',
+    url: 'https://lustro-seven.vercel.app/',
+    imagemPc: '/demos/lustro-pc.webp',
+    alturaPc: 4500,
+    imagemCel: '/demos/lustro-cel.webp',
+    alturaCel: 3400,
     pendente: false,
   },
 ];
@@ -170,6 +181,30 @@ export const faq = [
       'Antes de publicar, você vê o site e pede os ajustes pelo WhatsApp. Nada vai ao ar sem a sua aprovação.',
   },
 ];
+
+// Tabela "O que cada tamanho inclui": `tem` na ordem de `planos` (Essencial, Profissional, Sob medida).
+export const comparativo = {
+  titulo: 'O que cada tamanho inclui',
+  linhas: [
+    { recurso: 'Página bem feita para o seu negócio', tem: [true, true, true] },
+    { recurso: 'Fotos do seu negócio', tem: [true, true, true] },
+    { recurso: 'Botão de WhatsApp', tem: [true, true, true] },
+    { recurso: 'Animação leve', tem: [true, true, true] },
+    { recurso: 'Interações próprias, como o orçamento montável', tem: [false, true, true] },
+    { recurso: 'Visual pensado para o seu tipo de negócio', tem: [false, true, true] },
+    { recurso: 'Cena animada pela rolagem', tem: [false, false, true] },
+    { recurso: 'Elementos em 3D', tem: [false, false, true] },
+  ],
+};
+
+// Texto aprovado por Nicolas em 26/11/2026 (sem foto).
+export const quemFaz = {
+  rotulo: 'Quem faz o seu site',
+  nome: 'Nicolas',
+  cargo: 'Alcavo',
+  texto: 'Sou eu quem conversa com você no WhatsApp e quem cria o seu site. Você não fala com atendente nem com robô.',
+  itens: ['Você aprova tudo antes de ir ao ar', 'Domínio e hospedagem ficam no seu nome', 'Tudo combinado direto comigo, pelo WhatsApp'],
+};
 
 export const comoFunciona = {
   titulo: 'Como funciona',

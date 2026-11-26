@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { hero, planos, confianca, faq, precos, chamadaFinal } from '../src/content.js';
+import { hero, planos, confianca, faq, precos, chamadaFinal, comparativo, quemFaz } from '../src/content.js';
 
 // Qualquer sinal de valor, parcela ou condição de pagamento.
 const VALOR = /R\$|parcel|sem juros|a partir de|\b\d{1,2}x\b/i;
@@ -11,7 +11,7 @@ export function acharValores(texto) {
 }
 
 test('src/content.js não tem valores', () => {
-  const texto = JSON.stringify({ hero, planos, confianca, faq, precos, chamadaFinal });
+  const texto = JSON.stringify({ hero, planos, confianca, faq, precos, chamadaFinal, comparativo, quemFaz });
   assert.deepEqual(acharValores(texto), []);
 });
 
