@@ -142,7 +142,7 @@ def test_precos(browser):
             destaque.element_handle(),
         )
         check("destaque com borda Âmbar de 2 px", borda == ["2px", AMBAR], str(borda))
-    check("selo só uma vez", page.get_by_text("Recomendado").count() == 1)
+    check("selo só uma vez nos cartões", page.locator("#precos .planos").get_by_text("Recomendado").count() == 1)
     faixas = ["Essencial", "Profissional", "Sob medida"]
     botoes = page.locator("#precos a.plano-cta")
     check("3 botões Conversar sobre este", botoes.count() == 3, str(botoes.count()))
@@ -417,6 +417,7 @@ def test_sem_rolagem_horizontal(browser):
         check(f"{largura}px: sem rolagem horizontal", largo <= 0, str(largo))
         fora = page.evaluate(
             "() => [...document.querySelectorAll('main *, footer *')].filter((e) => {"
+            " if (e.parentElement.closest('.comparativo-rolagem')) return false;"
             " const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 0.5 || r.left < -0.5); })"
             ".map((e) => e.tagName + '.' + e.className).slice(0, 5)"
         )
@@ -458,6 +459,43 @@ def test_sem_valores_na_pagina(browser):
             context.close()
 
 
+def test_comparativo(browser):
+    for largura in (1440, 390):
+        context, page, errors = abrir(browser, largura)
+        tabela = page.locator("#precos table.comparativo-tabela")
+        check(f"{largura}px: tabela do comparativo", tabela.count() == 1)
+        if not tabela.count():
+            context.close()
+            continue
+        cabecas = [tabela.locator("thead th[scope=col]").nth(i).text_content() for i in range(tabela.locator("thead th[scope=col]").count())]
+        check(f"{largura}px: colunas dos três tamanhos", [any(n in c for c in cabecas) for n in ("Essencial", "Profissional", "Sob medida")] == [True] * 3, str(cabecas))
+        destaque = tabela.locator("thead th.comparativo-destaque")
+        check(f"{largura}px: Profissional destacado com o selo", destaque.count() == 1 and "Profissional" in destaque.text_content() and "Recomendado" in destaque.text_content())
+        check(f"{largura}px: largura do layout igual à janela (nada alarga a página)", page.evaluate("() => innerWidth") == largura, str(page.evaluate("() => innerWidth")))
+        recursos = tabela.locator("tbody th[scope=row]")
+        check(f"{largura}px: 8 recursos + exemplos", recursos.count() == 9, str(recursos.count()))
+        exemplos = tabela.locator("tbody tr.comparativo-exemplos td")
+        textos = [exemplos.nth(i).text_content().strip() for i in range(exemplos.count())]
+        check(f"{largura}px: Sob medida sem exemplo e sem LUSTRO", len(textos) == 3 and "LUSTRO" not in " ".join(textos) and textos[2].startswith("–"), str(textos))
+        ctas = page.locator("#precos a.comparativo-cta")
+        planos = page.locator("#precos a.plano-cta")
+        hrefs = [ctas.nth(i).get_attribute("href") for i in range(ctas.count())]
+        check(f"{largura}px: botões iguais aos dos cartões", ctas.count() == 3 and hrefs == [planos.nth(i).get_attribute("href") for i in range(3)], str(hrefs))
+        for i in range(ctas.count()):
+            a = ctas.nth(i)
+            check(f"{largura}px: botão {i} nova aba segura", a.get_attribute("target") == "_blank" and "noopener" in (a.get_attribute("rel") or ""))
+        check(f"{largura}px: sem rolagem horizontal na página", page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+        dica = page.locator("#precos .comparativo-dica")
+        check(f"{largura}px: dica de arrastar só no celular", dica.count() == 1 and dica.is_visible() == (largura < 700))
+        if largura < 700:
+            rolar_ate(page, "#potencial", "start")
+            esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel")
+            rolar_ate(page, "#precos .comparativo-botoes", "end")
+            check("390px: flutuante some sobre os botões da tabela", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().oculto"))
+        check(f"{largura}px: sem pageerror", not errors, str(errors))
+        context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(args=ARGS)
@@ -475,6 +513,7 @@ if __name__ == "__main__":
             test_tipografia,
             test_sem_rolagem_horizontal,
             test_costura_depois_da_porta,
+            test_comparativo,
         ):
             try:
                 teste(browser)

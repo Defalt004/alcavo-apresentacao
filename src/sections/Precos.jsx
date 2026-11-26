@@ -1,5 +1,6 @@
 import { confianca, demos, planos, precos } from '../content';
 import { contactHref } from '../lib/whatsapp';
+import Comparativo from '../components/Comparativo';
 import Seta from '../components/Seta';
 import Titulo from '../components/Titulo';
 
@@ -106,6 +107,7 @@ export default function Precos() {
             );
           })}
         </div>
+        <Comparativo />
         <ul className="confianca" aria-label="Por que confiar na Alcavo">
           {confianca.map((c) => (
             <li key={c.icone} className="confianca-item" data-reveal>

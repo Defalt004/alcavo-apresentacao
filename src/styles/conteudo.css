@@ -240,6 +240,111 @@
   margin-top: auto;
 }
 /* Faixa de confiança: bloco Tinta com ícones Âmbar (Âmbar só sobre Tinta). */
+/* Tabela "O que cada tamanho inclui": rolagem lateral só dentro do bloco no celular. */
+.comparativo {
+  margin: 72px 0 0;
+}
+.comparativo h3 {
+  margin: 0 0 20px;
+  font-size: 26px;
+}
+/* position: relative prende os .sr-only (absolutos) das células: sem isso eles escapam do corte e
+   alargam a página no celular. */
+.comparativo-rolagem {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--borda-card);
+  border-radius: 16px;
+  background: var(--creme);
+}
+.comparativo-rolagem:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 4px;
+}
+.comparativo-tabela {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.comparativo-tabela :is(th, td) {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--borda-card);
+  text-align: center;
+  vertical-align: middle;
+}
+.comparativo-tabela tbody th {
+  min-width: 170px;
+  font-weight: 400;
+  text-align: left;
+}
+/* A coluna dos recursos fica parada quando a tabela rola de lado (celular). */
+.comparativo-tabela :is(tbody th, tr > td:first-child) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--creme);
+}
+.comparativo-tabela thead th {
+  padding-top: 22px;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 19px;
+}
+.comparativo-tabela .comparativo-destaque {
+  background: rgba(227, 160, 47, 0.13);
+}
+.comparativo-tabela tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.comparativo-selo {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ambar);
+  color: var(--tinta);
+  font-family: var(--font-texto);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.comparativo-sim {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--creme);
+  font-size: 14px;
+  font-weight: 700;
+}
+.comparativo-nao {
+  color: var(--cinza-azulado);
+  font-size: 20px;
+}
+.comparativo-exemplos td {
+  font-size: 14px;
+  color: var(--cinza-azulado);
+}
+.comparativo-cta {
+  padding: 10px 16px;
+}
+.comparativo-dica {
+  display: none;
+}
+@media (max-width: 699px) {
+  .comparativo-dica {
+    display: block;
+    margin: -8px 0 14px;
+    font-size: 14px;
+    color: var(--cinza-azulado);
+  }
+}
+
 .confianca {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
