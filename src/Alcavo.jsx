@@ -34,7 +34,7 @@ export default function Alcavo() {
     <>
       <main>
         <Door tier={tier}>
-          <Demos />
+          <Demos tier={tier} />
         </Door>
         <Potencial />
         <ComoFunciona />
