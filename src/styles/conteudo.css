@@ -333,15 +333,70 @@
 .comparativo-cta {
   padding: 10px 16px;
 }
-.comparativo-dica {
+/* Celular: a tabela vira um bloco por tamanho, empilhado (sem arrastar para ver os outros). */
+.comparativo-cel {
   display: none;
 }
 @media (max-width: 699px) {
-  .comparativo-dica {
+  .comparativo-rolagem {
+    display: none;
+  }
+  .comparativo-cel {
+    display: grid;
+    gap: 16px;
+  }
+  .comparativo-cel-tamanho {
+    padding: 22px 20px 20px;
+    border: 1px solid var(--borda-card);
+    border-radius: 16px;
+    background: var(--creme);
+  }
+  .comparativo-cel-tamanho.comparativo-destaque {
+    border: 2px solid var(--ambar);
+    background: var(--creme);
+  }
+  .comparativo-cel-nome {
+    position: relative;
+    margin: 0 0 12px;
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .comparativo-cel-nome .comparativo-selo {
     display: block;
-    margin: -8px 0 14px;
+    width: fit-content;
+    margin: 0 0 8px;
+  }
+  .comparativo-cel-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .comparativo-cel-lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--borda-card);
+    font-size: 15px;
+  }
+  .comparativo-cel-lista li:last-child {
+    border-bottom: 0;
+  }
+  .comparativo-cel-exemplo {
+    margin: 14px 0 0;
     font-size: 14px;
     color: var(--cinza-azulado);
+  }
+  .comparativo-cel-exemplo span {
+    font-weight: 700;
+    color: var(--tinta);
+  }
+  .comparativo-cel-cta {
+    width: 100%;
+    margin-top: 16px;
   }
 }
 

@@ -8,6 +8,7 @@ from urllib.parse import unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
 from helpers import ARGS, BASE, check, finish, page_at
+CARTOES = False  # espelha MOSTRAR_CARTOES em src/sections/Precos.jsx
 
 # Qualquer sinal de valor, parcela ou condição de pagamento (versão de apresentação não tem nenhum).
 VALOR = re.compile(r"R\$|parcel|sem juros|a partir de|\b\d{1,2}x\b", re.I)
@@ -121,72 +122,73 @@ def test_ancoras_ordem_e_fundos(browser):
 
 def test_precos(browser):
     context, page, errors = abrir(browser, 1440)
-    cards = page.locator("#precos article.plano")
-    check("3 cartões de plano", cards.count() == 3, str(cards.count()))
-    textos = [" ".join(cards.nth(i).text_content().split()) for i in range(cards.count())]
-    resumos = [
-        "Uma página bem feita para o seu negócio aparecer e receber chamadas.",
-        "Para quem quer interações próprias e um visual pensado para o seu tipo de negócio.",
-        "Para quem quer um momento marcante, com cena animada e elementos em 3D.",
-    ]
-    for i, resumo in enumerate(resumos):
-        check(f"cartão {i}: resumo '{resumo[:30]}'", i < len(textos) and resumo in textos[i], textos[i][:80] if i < len(textos) else "")
-        check(f"cartão {i}: sem valor nem parcela", i < len(textos) and not VALOR.search(textos[i]), textos[i][:80] if i < len(textos) else "")
-    destaque = page.locator("#precos [data-destaque]")
-    check("só um [data-destaque]", destaque.count() == 1, str(destaque.count()))
-    if destaque.count() == 1:
-        texto = destaque.text_content()
-        check("destaque é o Profissional", "Profissional" in texto)
-        check("selo Recomendado no destaque", "Recomendado" in texto)
-        borda = page.evaluate(
-            "(el) => { const s = getComputedStyle(el); return [s.borderTopWidth, s.borderTopColor]; }",
-            destaque.element_handle(),
-        )
-        check("destaque com borda Âmbar de 2 px", borda == ["2px", AMBAR], str(borda))
-    check("selo só uma vez nos cartões", page.locator("#precos .planos").get_by_text("Recomendado").count() == 1)
-    faixas = ["Essencial", "Profissional", "Sob medida"]
-    botoes = page.locator("#precos a.plano-cta")
-    check("3 botões Conversar sobre este", botoes.count() == 3, str(botoes.count()))
-    for i in range(botoes.count()):
-        b = botoes.nth(i)
-        href = unquote(b.get_attribute("href") or "")
-        check(f"botão {i}: texto Conversar sobre este", "Conversar sobre este" in b.text_content())
-        check(f"botão {i}: wa.me", href.startswith("https://wa.me/5531993326939?text="), href)
-        check(f"botão {i}: mensagem com {faixas[i]}", f"o tamanho {faixas[i]}." in href and "Vi o site de apresentação" in href, href)
-        check(f"botão {i}: nova aba segura", b.get_attribute("target") == "_blank" and "noopener" in (b.get_attribute("rel") or ""))
-    # Exemplos: links para os demos; o site01 pendente fica sem link.
-    esperados = [
-        ["https://vespera-skin-lab.vercel.app/"],
-        ["https://site03-confete.vercel.app/", "https://dentista-pied.vercel.app/"],
-        [],
-    ]
-    for i in range(cards.count()):
-        links = cards.nth(i).locator("a.plano-demo")
-        hrefs = [links.nth(j).get_attribute("href") for j in range(links.count())]
-        check(f"cartão {i}: links de demonstração {esperados[i]}", hrefs == esperados[i], str(hrefs))
-        for j in range(links.count()):
-            a = links.nth(j)
-            check(f"cartão {i} link {j}: ver demonstração", "ver demonstração" in a.text_content().lower())
-            check(
-                f"cartão {i} link {j}: nova aba noopener noreferrer",
-                a.get_attribute("target") == "_blank"
-                and "noopener" in (a.get_attribute("rel") or "")
-                and "noreferrer" in (a.get_attribute("rel") or ""),
+    if CARTOES:
+        cards = page.locator("#precos article.plano")
+        check("3 cartões de plano", cards.count() == 3, str(cards.count()))
+        textos = [" ".join(cards.nth(i).text_content().split()) for i in range(cards.count())]
+        resumos = [
+            "Uma página bem feita para o seu negócio aparecer e receber chamadas.",
+            "Para quem quer interações próprias e um visual pensado para o seu tipo de negócio.",
+            "Para quem quer um momento marcante, com cena animada e elementos em 3D.",
+        ]
+        for i, resumo in enumerate(resumos):
+            check(f"cartão {i}: resumo '{resumo[:30]}'", i < len(textos) and resumo in textos[i], textos[i][:80] if i < len(textos) else "")
+            check(f"cartão {i}: sem valor nem parcela", i < len(textos) and not VALOR.search(textos[i]), textos[i][:80] if i < len(textos) else "")
+        destaque = page.locator("#precos [data-destaque]")
+        check("só um [data-destaque]", destaque.count() == 1, str(destaque.count()))
+        if destaque.count() == 1:
+            texto = destaque.text_content()
+            check("destaque é o Profissional", "Profissional" in texto)
+            check("selo Recomendado no destaque", "Recomendado" in texto)
+            borda = page.evaluate(
+                "(el) => { const s = getComputedStyle(el); return [s.borderTopWidth, s.borderTopColor]; }",
+                destaque.element_handle(),
             )
-    if cards.count():
-        check("Essencial sem site01 em breve", "Negócio local" not in textos[0] and "em breve" not in textos[0].lower())
-        exs = cards.nth(0).locator("li.plano-exemplo")
-        check("Essencial: um exemplo (Véspera, com link)", exs.count() == 1 and "Véspera Skin Lab" in exs.nth(0).text_content() and exs.nth(0).locator("a.plano-demo").count() == 1, str(exs.count()))
-        check("Essencial: rótulo Exemplo (singular)", cards.nth(0).locator(".plano-exemplos .secao-rotulo").text_content().strip() == "Exemplo")
-        check("Profissional: dois exemplos (Confete e Ana & Lucas)", cards.nth(1).locator("li.plano-exemplo").count() == 2 and "Confete" in textos[1] and "Ana & Lucas" in textos[1])
-        check("Profissional: sem Véspera nem agenda", "Véspera" not in textos[1] and "agenda" not in textos[1].lower())
-        rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()
-        check("Profissional: rótulo Exemplos (plural)", rotulo == "Exemplos", rotulo)
-        check("Sob medida: sem exemplos (decisão do Nicolas, 24/11/2026)", cards.nth(2).locator("li.plano-exemplo").count() == 0)
-        check("faixa de confiança com 4 selos", page.locator(".confianca-item").count() == 4)
-        check("selo 'Você aprova antes de ir ao ar'", "Você aprova antes de ir ao ar" in page.locator(".confianca").text_content())
-        alvo = cards.nth(0).locator("a.plano-demo").first.bounding_box()
-        check("Essencial: alvo do link com 44 px", alvo is not None and alvo["height"] >= 43.5, str(alvo))
+            check("destaque com borda Âmbar de 2 px", borda == ["2px", AMBAR], str(borda))
+        check("selo só uma vez nos cartões", page.locator("#precos .planos").get_by_text("Recomendado").count() == 1)
+        faixas = ["Essencial", "Profissional", "Sob medida"]
+        botoes = page.locator("#precos a.plano-cta")
+        check("3 botões Conversar sobre este", botoes.count() == 3, str(botoes.count()))
+        for i in range(botoes.count()):
+            b = botoes.nth(i)
+            href = unquote(b.get_attribute("href") or "")
+            check(f"botão {i}: texto Conversar sobre este", "Conversar sobre este" in b.text_content())
+            check(f"botão {i}: wa.me", href.startswith("https://wa.me/5531993326939?text="), href)
+            check(f"botão {i}: mensagem com {faixas[i]}", f"o tamanho {faixas[i]}." in href and "Vi o site de apresentação" in href, href)
+            check(f"botão {i}: nova aba segura", b.get_attribute("target") == "_blank" and "noopener" in (b.get_attribute("rel") or ""))
+        # Exemplos: links para os demos; o site01 pendente fica sem link.
+        esperados = [
+            ["https://vespera-skin-lab.vercel.app/"],
+            ["https://site03-confete.vercel.app/", "https://dentista-pied.vercel.app/"],
+            [],
+        ]
+        for i in range(cards.count()):
+            links = cards.nth(i).locator("a.plano-demo")
+            hrefs = [links.nth(j).get_attribute("href") for j in range(links.count())]
+            check(f"cartão {i}: links de demonstração {esperados[i]}", hrefs == esperados[i], str(hrefs))
+            for j in range(links.count()):
+                a = links.nth(j)
+                check(f"cartão {i} link {j}: ver demonstração", "ver demonstração" in a.text_content().lower())
+                check(
+                    f"cartão {i} link {j}: nova aba noopener noreferrer",
+                    a.get_attribute("target") == "_blank"
+                    and "noopener" in (a.get_attribute("rel") or "")
+                    and "noreferrer" in (a.get_attribute("rel") or ""),
+                )
+        if cards.count():
+            check("Essencial sem site01 em breve", "Negócio local" not in textos[0] and "em breve" not in textos[0].lower())
+            exs = cards.nth(0).locator("li.plano-exemplo")
+            check("Essencial: um exemplo (Véspera, com link)", exs.count() == 1 and "Véspera Skin Lab" in exs.nth(0).text_content() and exs.nth(0).locator("a.plano-demo").count() == 1, str(exs.count()))
+            check("Essencial: rótulo Exemplo (singular)", cards.nth(0).locator(".plano-exemplos .secao-rotulo").text_content().strip() == "Exemplo")
+            check("Profissional: dois exemplos (Confete e Ana & Lucas)", cards.nth(1).locator("li.plano-exemplo").count() == 2 and "Confete" in textos[1] and "Ana & Lucas" in textos[1])
+            check("Profissional: sem Véspera nem agenda", "Véspera" not in textos[1] and "agenda" not in textos[1].lower())
+            rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()
+            check("Profissional: rótulo Exemplos (plural)", rotulo == "Exemplos", rotulo)
+            check("Sob medida: sem exemplos (decisão do Nicolas, 24/11/2026)", cards.nth(2).locator("li.plano-exemplo").count() == 0)
+            check("faixa de confiança com 4 selos", page.locator(".confianca-item").count() == 4)
+            check("selo 'Você aprova antes de ir ao ar'", "Você aprova antes de ir ao ar" in page.locator(".confianca").text_content())
+            alvo = cards.nth(0).locator("a.plano-demo").first.bounding_box()
+            check("Essencial: alvo do link com 44 px", alvo is not None and alvo["height"] >= 43.5, str(alvo))
     corpo = page.evaluate("() => document.body.innerText.toLowerCase()")
     for termo in ["manutenção", "mensalidade", "por mês", "/mês", "reajuste"]:
         check(f"sem '{termo}' na página", termo not in corpo)
@@ -501,19 +503,20 @@ def test_comparativo(browser):
         textos = [exemplos.nth(i).text_content().strip() for i in range(exemplos.count())]
         check(f"{largura}px: Sob medida sem exemplo e sem LUSTRO", len(textos) == 3 and "LUSTRO" not in " ".join(textos) and textos[2].startswith("–"), str(textos))
         ctas = page.locator("#precos a.comparativo-cta")
-        planos = page.locator("#precos a.plano-cta")
-        hrefs = [ctas.nth(i).get_attribute("href") for i in range(ctas.count())]
-        check(f"{largura}px: botões iguais aos dos cartões", ctas.count() == 3 and hrefs == [planos.nth(i).get_attribute("href") for i in range(3)], str(hrefs))
+        placements = [ctas.nth(i).get_attribute("data-contact") for i in range(ctas.count())]
+        check(f"{largura}px: botões com os placements dos tamanhos", placements == ["preco-essencial", "preco-profissional", "preco-sob-medida"], str(placements))
         for i in range(ctas.count()):
             a = ctas.nth(i)
             check(f"{largura}px: botão {i} nova aba segura", a.get_attribute("target") == "_blank" and "noopener" in (a.get_attribute("rel") or ""))
         check(f"{largura}px: sem rolagem horizontal na página", page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
-        dica = page.locator("#precos .comparativo-dica")
-        check(f"{largura}px: dica de arrastar só no celular", dica.count() == 1 and dica.is_visible() == (largura < 700))
+        celular = page.locator("#precos .comparativo-cel")
+        check(f"{largura}px: formato certo (tabela no PC, blocos no celular)", tabela.is_visible() == (largura >= 700) and celular.is_visible() == (largura < 700))
+        if largura < 700:
+            check("390px: um bloco por tamanho, com todas as linhas", celular.locator("article").count() == 3 and celular.locator("article").nth(0).locator("li").count() == 8)
         if largura < 700:
             rolar_ate(page, "#potencial", "start")
             esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel")
-            rolar_ate(page, "#precos .comparativo-botoes", "end")
+            rolar_ate(page, "#precos .comparativo-cel-tamanho:last-child", "end")
             check("390px: flutuante some sobre os botões da tabela", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().oculto"))
         check(f"{largura}px: sem pageerror", not errors, str(errors))
         context.close()

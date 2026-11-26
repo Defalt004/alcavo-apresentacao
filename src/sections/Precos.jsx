@@ -52,6 +52,10 @@ function Exemplo({ demo }) {
   );
 }
 
+// Cartões dos três tamanhos (com exemplos e botões). Desativados em 26/11/2026: fica só a tabela
+// "O que cada tamanho inclui". Para reativar, troque para true.
+const MOSTRAR_CARTOES = false;
+
 // Preços (Creme): três cartões; só o Profissional leva o destaque (borda Âmbar e selo).
 export default function Precos() {
   return (
@@ -63,6 +67,7 @@ export default function Precos() {
             {precos.texto}
           </p>
         </div>
+        {MOSTRAR_CARTOES && (
         <div className="planos">
           {planos.map((p) => {
             const exemplos = p.exemplos.map((id) => porId[id]);
@@ -107,6 +112,7 @@ export default function Precos() {
             );
           })}
         </div>
+        )}
         <Comparativo />
         <ul className="confianca" aria-label="Por que confiar na Alcavo">
           {confianca.map((c) => (

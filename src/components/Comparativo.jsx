@@ -22,16 +22,18 @@ function Marca({ tem }) {
   );
 }
 
-// Tabela "O que cada tamanho inclui", com os mesmos dados dos cartões. A linha de valor só aparece se
-// todo plano tiver `precoTexto` (no Site06 nunca: a apresentação não mostra valores).
+function Exemplos({ p }) {
+  return p.exemplos.length ? p.exemplos.map((id) => nomeDemo[id]).join(', ') : '–';
+}
+
+// Tabela "O que cada tamanho inclui", com os mesmos dados dos cartões. No computador é uma tabela; no
+// celular vira um bloco por tamanho, para todos os itens aparecerem sem arrastar. A linha de valor só
+// aparece se todo plano tiver `precoTexto` (no Site06 nunca: a apresentação não mostra valores).
 export default function Comparativo() {
   const comValor = planos.every((p) => typeof p.precoTexto === 'string');
   return (
     <div className="comparativo" data-reveal>
       <h3 id="comparativo-titulo">{comparativo.titulo}</h3>
-      <p className="comparativo-dica">
-        Arraste a tabela para o lado para ver os outros tamanhos <span aria-hidden="true">→</span>
-      </p>
       <div className="comparativo-rolagem" role="region" aria-labelledby="comparativo-titulo" tabIndex={0}>
         <table className="comparativo-tabela">
           <thead>
@@ -60,7 +62,7 @@ export default function Comparativo() {
               <th scope="row">Exemplos para ver</th>
               {planos.map((p) => (
                 <td key={p.id} className={p.destaque ? 'comparativo-destaque' : undefined}>
-                  {p.exemplos.length ? p.exemplos.map((id) => nomeDemo[id]).join(', ') : '–'}
+                  <Exemplos p={p} />
                 </td>
               ))}
             </tr>
@@ -94,6 +96,43 @@ export default function Comparativo() {
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div className="comparativo-cel">
+        {planos.map((p, i) => (
+          <article
+            key={p.id}
+            className={`comparativo-cel-tamanho${p.destaque ? ' comparativo-destaque' : ''}`}
+            aria-labelledby={`comparativo-cel-${p.id}`}
+          >
+            <h4 id={`comparativo-cel-${p.id}`} className="comparativo-cel-nome">
+              {p.destaque && <span className="comparativo-selo">Recomendado</span>}
+              {p.nome}
+            </h4>
+            <ul className="comparativo-cel-lista">
+              {comparativo.linhas.map((l) => (
+                <li key={l.recurso}>
+                  <span>{l.recurso}</span>
+                  <Marca tem={l.tem[i]} />
+                </li>
+              ))}
+            </ul>
+            <p className="comparativo-cel-exemplo">
+              <span>Exemplo para ver:</span> <Exemplos p={p} />
+            </p>
+            <a
+              className={`btn comparativo-cel-cta ${p.destaque ? 'btn-primario' : 'btn-tinta'}`}
+              href={contactHref(p.placement)}
+              data-contact={p.placement}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Conversar sobre este
+              <Seta />
+              <span className="sr-only"> (tamanho {p.nome}, abre o WhatsApp)</span>
+            </a>
+          </article>
+        ))}
       </div>
     </div>
   );
