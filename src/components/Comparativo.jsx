@@ -1,4 +1,5 @@
 import { comparativo, demos, planos } from '../content';
+import { irParaElemento } from '../lib/motion';
 import { contactHref } from '../lib/whatsapp';
 import Seta from './Seta';
 
@@ -22,8 +23,24 @@ function Marca({ tem }) {
   );
 }
 
+// Cada exemplo leva à demonstração correspondente na seção acima (sem JavaScript, o link ainda funciona).
+function irParaDemo(e, id) {
+  const alvo = document.getElementById(`demo-${id}`);
+  if (!alvo) return;
+  e.preventDefault();
+  irParaElemento(alvo);
+}
+
 function Exemplos({ p }) {
-  return p.exemplos.length ? p.exemplos.map((id) => nomeDemo[id]).join(', ') : '–';
+  if (!p.exemplos.length) return '–';
+  return p.exemplos.map((id, i) => (
+    <span key={id}>
+      {i > 0 && ', '}
+      <a className="comparativo-exemplo" href={`#demo-${id}`} onClick={(e) => irParaDemo(e, id)}>
+        {nomeDemo[id]}
+      </a>
+    </span>
+  ));
 }
 
 // Tabela "O que cada tamanho inclui", com os mesmos dados dos cartões. No computador é uma tabela; no

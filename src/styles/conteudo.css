@@ -330,6 +330,22 @@
   font-size: 14px;
   color: var(--cinza-azulado);
 }
+/* Nome do exemplo: link para a demonstração (sublinhado Âmbar, como os outros links de demonstração). */
+.comparativo-exemplo {
+  display: inline-block;
+  padding: 8px 0;
+  font-weight: 700;
+  color: var(--tinta);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ambar);
+}
+.comparativo-exemplo:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 .comparativo-cta {
   padding: 10px 16px;
 }

@@ -20,7 +20,7 @@ export default function Demos({ tier = null }) {
         <h2 id="demonstracoes-titulo">Veja o que dá para fazer no seu negócio</h2>
         <div className="demos-grid" ref={grade}>
           {demos.map((d, i) => (
-            <article key={d.id} className="demo">
+            <article key={d.id} id={`demo-${d.id}`} className="demo">
               <div className="demo-aparelhos">
                 <BrowserFrame endereco={enderecoCurto(d.url)} className="demo-pc">
                   <div className="device-janela">

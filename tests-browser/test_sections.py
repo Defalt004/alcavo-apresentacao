@@ -462,6 +462,24 @@ def test_sem_valores_na_pagina(browser):
             context.close()
 
 
+def test_exemplos_levam_a_demo(browser):
+    """Cada exemplo da tabela (e do bloco do celular) sobe a página até a demonstração correspondente."""
+    for largura in (1440, 390):
+        context, page, errors = abrir(browser, largura)
+        seletor = "#precos .comparativo-tabela a.comparativo-exemplo" if largura >= 700 else "#precos .comparativo-cel a.comparativo-exemplo"
+        links = page.locator(seletor)
+        hrefs = [links.nth(i).get_attribute("href") for i in range(links.count())]
+        check(f"{largura}px: três exemplos com link", sorted(hrefs) == sorted(["#demo-vespera", "#demo-confete", "#demo-ana-lucas"]), str(hrefs))
+        rolar_ate(page, "#precos .comparativo", "center")
+        links.nth(hrefs.index("#demo-confete")).click()
+        page.wait_for_function(
+            "() => { const r = document.getElementById('demo-confete').getBoundingClientRect(); return r.top > -4 && r.top < 60; }"
+        )
+        check(f"{largura}px: clicar em Confete sobe até a demonstração", True)
+        check(f"{largura}px: exemplo sem erro de página", not errors, str(errors))
+        context.close()
+
+
 def test_quem_faz(browser):
     for largura in (1440, 390):
         for opcoes in ({}, {"reduced_motion": "reduce"}):
@@ -541,6 +559,7 @@ if __name__ == "__main__":
             test_costura_depois_da_porta,
             test_comparativo,
             test_quem_faz,
+            test_exemplos_levam_a_demo,
         ):
             try:
                 teste(browser)
