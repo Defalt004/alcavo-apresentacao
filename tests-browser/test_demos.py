@@ -34,9 +34,18 @@ def carregar_imagens(page):
     page.wait_for_function("() => [...document.querySelectorAll('#demonstracoes img')].every((i) => i.complete && i.naturalWidth > 0)")
 
 
+def meio_da_tela(page):
+    """Posiciona o cursor no centro da janela (no celular a janela tem 390 px; fora dela a roda não chega)."""
+    tamanho = page.viewport_size
+    page.mouse.move(tamanho["width"] / 2, tamanho["height"] / 2)
+
+
 def rolar_ate_card(page, i):
     page.evaluate("(i) => document.querySelectorAll('#demonstracoes article.demo')[i].scrollIntoView({ block: 'center', behavior: 'instant' })", i)
     page.wait_for_function("(i) => { const r = document.querySelectorAll('#demonstracoes article.demo')[i].getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }", arg=i)
+    # a descida só começa com um gesto do usuário: a roda do mouse (a rolagem por script não conta)
+    meio_da_tela(page)
+    page.mouse.wheel(0, 1)
 
 
 def test_quatro_cards_com_rotulo(browser):
@@ -91,35 +100,57 @@ def test_imagens_carregam_e_layout(browser):
         context.close()
 
 
-def test_descida_hover_pc(browser):
+RAF2 = "() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))"
+
+
+def subir_pagina(page):
+    """Roda a roda do mouse para cima, como uma pessoa subindo a página, até as demonstrações saírem da tela."""
+    meio_da_tela(page)
+    for _ in range(12):
+        page.mouse.wheel(0, -400)
+        page.wait_for_function(RAF2)
+
+
+
+def test_descida_pc(browser):
+    """PC: não desce sozinha ao carregar; desce devagar quando o aparelho aparece; volta ao topo ao sair."""
     context, page, errors = abrir(browser, 1440, "completo")
     carregar_imagens(page)
-    rolar_ate_card(page, 0)
-    page.locator("#demonstracoes article.demo").nth(0).locator(".demo-aparelhos").hover()
-    page.wait_for_function(f"() => ({TY})(0).every((y) => y < -50)")
-    check("hover: as duas telas descem", True)
-    page.mouse.move(5, 5)
-    page.wait_for_function(f"() => ({TY})(0).every((y) => Math.abs(y) < 1)")
-    check("saída do mouse: as telas voltam ao topo", True)
+    page.wait_for_function(RAF2)
+    parados = page.evaluate(f"() => [({TY})(0), ({TY})(3)].flat().every((y) => Math.abs(y) < 1)")
+    check("PC: nada desce sozinho ao carregar", parados)
+    rolar_ate_card(page, 1)
+    page.wait_for_function(f"() => ({TY})(1).every((y) => y < -50)")
+    check("PC: desce quando o aparelho aparece", True)
+    duracao = page.evaluate("() => parseFloat(document.querySelectorAll('#demonstracoes article.demo')[1].querySelector('img.device-rola').style.transitionDuration)")
+    check(f"PC: descida devagar (>= 4 s, valor {duracao} ms)", duracao >= 4000, str(duracao))
+    subir_pagina(page)
+    page.wait_for_function(f"() => ({TY})(1).every((y) => Math.abs(y) < 1)")
+    check("PC: volta ao topo ao sair da tela", True)
     check("sem pageerror", not errors, str(errors))
     context.close()
 
 
 def test_descida_entrada_celular(browser):
+    """Celular: desce quando o aparelho aparece e volta ao topo ao sair (subir a página recoloca no começo)."""
     context, page, errors = abrir(browser, 390, "leve")
     carregar_imagens(page)
     antes = page.evaluate("() => window.scrollY")
     rolar_ate_card(page, 2)
-    # no celular só o aparelho aparece (a moldura de PC fica escondida e não se move)
     page.wait_for_function(
         "() => new DOMMatrixReadOnly(getComputedStyle(document.querySelectorAll('#demonstracoes article.demo')[2]"
         ".querySelector('.phone-frame img.device-rola')).transform).m42 < -50"
     )
     check("celular: a tela desce ao aparecer", True)
     depois = page.evaluate("() => window.scrollY")
-    page.evaluate("() => window.scrollBy(0, 400)")
-    page.wait_for_function("(y) => window.scrollY > y", arg=depois)
     check("celular: a página continua rolando", depois > antes)
+    subir_pagina(page)
+    page.wait_for_function(
+        "() => Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelectorAll('#demonstracoes article.demo')[2]"
+        ".querySelector('.phone-frame img.device-rola')).transform).m42) < 1"
+    )
+    check("celular: ao subir, a tela volta ao topo", True)
+    check("sem pageerror", not errors, str(errors))
     context.close()
 
 
@@ -156,13 +187,8 @@ def test_parado(browser):
             context, page, errors = abrir(browser, largura, tier, **opcoes)
             carregar_imagens(page)
             rolar_ate_card(page, 1)
-            if largura > 760:
-                page.locator("#demonstracoes article.demo").nth(1).locator(".demo-aparelhos").hover()
-            # o hook aplica o transform já no pointerenter; dois quadros bastam para ele aparecer
-            page.wait_for_function("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
+            page.wait_for_function(RAF2)
             ty = page.evaluate(f"() => ({TY})(1)")
-            inline = page.evaluate("() => [...document.querySelectorAll('#demonstracoes article.demo')[1].querySelectorAll('img.device-rola')].map((i) => i.style.transform)")
-            check(f"{largura}px {tier}: nenhum transform aplicado", all(t in ("", "none") for t in inline), str(inline))
             check(f"{largura}px {tier} {opcoes or ''}: telas paradas no topo", all(abs(y) < 1 for y in ty), str(ty))
             context.close()
 
@@ -171,12 +197,18 @@ def test_resize_no_meio(browser):
     context, page, errors = abrir(browser, 1440, "completo")
     carregar_imagens(page)
     rolar_ate_card(page, 0)
-    page.locator("#demonstracoes article.demo").nth(0).locator(".demo-aparelhos").hover()
     page.wait_for_function(f"() => ({TY})(0).some((y) => y < -50)")
     page.set_viewport_size({"width": 390, "height": 844})
-    page.wait_for_function(f"() => ({TY})(0).every((y) => Math.abs(y) < 1)")
-    check("resize: as telas voltam ao topo", True)
+    page.wait_for_function(RAF2)
     check("resize: sem rolagem horizontal", page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+    # Se o aparelho ainda está na tela, a descida recomeça com o tamanho novo (ou volta ao topo, se saiu)
+    ok = page.evaluate(
+        "() => { const img = document.querySelector('#demonstracoes article.demo img.device-rola');"
+        " const m = new DOMMatrixReadOnly(getComputedStyle(img).transform).m42;"
+        " const d = img.offsetHeight - img.parentElement.clientHeight;"
+        " return Math.abs(m) < 1 || Math.abs(m + Math.max(0, d)) < 2; }"
+    )
+    check("resize: a descida usa o tamanho novo, sem ficar no meio", ok)
     context.close()
 
 
@@ -187,7 +219,7 @@ if __name__ == "__main__":
             test_quatro_cards_com_rotulo,
             test_links_abrem_em_nova_aba,
             test_imagens_carregam_e_layout,
-            test_descida_hover_pc,
+            test_descida_pc,
             test_descida_entrada_celular,
             test_celular_so_desce_com_a_porta_aberta,
             test_parado,

@@ -5,14 +5,14 @@ export function scrollDistance(imgHeight, windowHeight) {
   return Math.max(0, Math.round(imgHeight - windowHeight));
 }
 
-// Tempo da descida em ms: cerca de 900 px/s, entre 2,5 s e 7 s.
+// Tempo da descida em ms: cerca de 300 px/s (devagar, para dar para acompanhar), entre 4 s e 12 s.
 export function scrollDuration(distance) {
-  return Math.min(7000, Math.max(2500, Math.round(distance / 0.9)));
+  return Math.min(12000, Math.max(4000, Math.round(distance / 0.3)));
 }
 
-// 'hover' (ponteiro fino), 'entrada' (toque: desce uma vez ao aparecer) ou 'parado'.
+// 'entrada': desce quando o aparelho aparece na tela e volta ao topo quando sai (PC e celular).
+// 'parado': nada (estático, movimento reduzido ou antes do JS).
 export function scrollMode(tier, env) {
   if (tier === null || tier === 'estatico' || env.reduceMotion) return 'parado';
-  if (env.touch || tier === 'leve') return 'entrada';
-  return 'hover';
+  return 'entrada';
 }
