@@ -16,7 +16,7 @@ TINTA = "rgb(16, 38, 46)"
 CREME = "rgb(247, 241, 229)"
 LINHO = "rgb(236, 227, 208)"
 AMBAR = "rgb(227, 160, 47)"
-ORDEM = ["topo", "potencial", "como-funciona", "precos", "duvidas", "contato"]
+ORDEM = ["topo", "potencial", "quem-faz", "como-funciona", "precos", "duvidas", "contato"]
 
 
 def abrir(browser, largura, tier="estatico", **opcoes):
@@ -91,13 +91,14 @@ def test_ancoras_ordem_e_fundos(browser):
     ids = page.evaluate(
         "(ids) => ids.map((id) => document.getElementById(id)).filter(Boolean).map((e) => e.id)", ORDEM
     )
-    check("as cinco âncoras existem", ids == ORDEM, str(ids))
+    check("as âncoras existem", ids == ORDEM, str(ids))
     tops = page.evaluate(
         "(ids) => ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1)", ORDEM
     )
     check("âncoras na ordem do spec", tops == sorted(tops), str(tops))
     esperado = {
         "potencial": LINHO,
+        "quem-faz": TINTA,
         "como-funciona": CREME,
         "precos": CREME,
         "duvidas": CREME,
@@ -277,7 +278,7 @@ def test_faq_teclado_e_foco(browser):
     html = pg.content()
     sem_js.close()
     h2s = [h for h in re.findall(r"<h2\b.*?</h2>", html, re.S) if 'data-reveal="linhas"' in h]
-    check("sem JavaScript: todo h2 animado já traz máscaras .rv-w do servidor", len(h2s) == 5 and all('class="rv-w"' in h for h in h2s), str(len(h2s)))
+    check("sem JavaScript: todo h2 animado já traz máscaras .rv-w do servidor", len(h2s) == 6 and all('class="rv-w"' in h for h in h2s), str(len(h2s)))
     duvidas = [h for h in h2s if "Dúvidas" in h]
     check("sem JavaScript: h2 de Dúvidas vem com máscaras", len(duvidas) == 1 and "rv-w" in duvidas[0])
 
@@ -459,6 +460,28 @@ def test_sem_valores_na_pagina(browser):
             context.close()
 
 
+def test_quem_faz(browser):
+    for largura in (1440, 390):
+        for opcoes in ({}, {"reduced_motion": "reduce"}):
+            context, page, errors = abrir(browser, largura, **opcoes)
+            secao = page.locator("#quem-faz")
+            check(f"{largura}px: seção quem faz", secao.count() == 1)
+            if not secao.count():
+                context.close()
+                continue
+            rolar_ate(page, "#quem-faz")
+            check(f"{largura}px: h2 Nicolas", secao.locator("h2").text_content().strip() == "Nicolas")
+            texto = secao.text_content()
+            check(f"{largura}px: rótulo e texto aprovados", "Quem faz o seu site" in texto and "Sou eu quem conversa com você no WhatsApp" in texto and "Alcavo" in texto)
+            check(f"{largura}px: 3 itens", secao.locator("li").count() == 3)
+            check(f"{largura}px: sem foto", secao.locator("img").count() == 0)
+            if opcoes:
+                visivel = page.evaluate("() => [...document.querySelectorAll('#quem-faz p, #quem-faz li, #quem-faz h2')].every((e) => parseFloat(getComputedStyle(e).opacity) > 0.99)")
+                check(f"{largura}px movimento reduzido: tudo visível", visivel)
+            check(f"{largura}px: largura do layout igual à janela", page.evaluate("() => innerWidth") == largura)
+            context.close()
+
+
 def test_comparativo(browser):
     for largura in (1440, 390):
         context, page, errors = abrir(browser, largura)
@@ -514,6 +537,7 @@ if __name__ == "__main__":
             test_sem_rolagem_horizontal,
             test_costura_depois_da_porta,
             test_comparativo,
+            test_quem_faz,
         ):
             try:
                 teste(browser)

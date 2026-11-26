@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Door from './sections/Door';
 import Demos from './sections/Demos';
 import Potencial from './sections/Potencial';
+import QuemFaz from './sections/QuemFaz';
 import ComoFunciona from './sections/ComoFunciona';
 import Precos from './sections/Precos';
 import Duvidas from './sections/Duvidas';
@@ -37,6 +38,7 @@ export default function Alcavo() {
           <Demos tier={tier} />
         </Door>
         <Potencial />
+        <QuemFaz />
         <ComoFunciona />
         <Precos />
         <Duvidas />
