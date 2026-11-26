@@ -123,6 +123,33 @@ def test_descida_entrada_celular(browser):
     context.close()
 
 
+def test_celular_so_desce_com_a_porta_aberta(browser):
+    """leve: com a porta fechada as demonstrações estão encolhidas no vão; a descida espera a porta abrir."""
+    context, page, errors = page_at(browser, 390, "?tier=leve")
+    page.wait_for_function("() => document.querySelector('#topo').dataset.tier === 'leve'")
+    page.wait_for_function("() => !!window.__door")
+    carregar_imagens(page)
+    page.wait_for_function("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
+    cel = (
+        "() => new DOMMatrixReadOnly(getComputedStyle(document.querySelectorAll('#demonstracoes article.demo')[0]"
+        ".querySelector('.phone-frame img.device-rola')).transform).m42"
+    )
+    check("porta fechada: tela do celular parada no topo", abs(page.evaluate(cel)) < 1, str(page.evaluate(cel)))
+    # No meio da abertura as demonstrações já estão na tela, mas pequenas (ou transparentes): ainda não desce.
+    for meio in (0.2, 0.5):
+        page.evaluate("(a) => window.__door.goto(a)", meio)
+        page.wait_for_function("(a) => Math.abs(window.__door.progress - a) < 0.01", arg=meio)
+        page.wait_for_function("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
+        inline = page.evaluate("() => document.querySelector('#demonstracoes .phone-frame img.device-rola').style.transform")
+        check(f"porta em {meio}: nenhuma descida iniciada", inline in ("", "none"), inline)
+    page.evaluate("() => window.__door.goto(1)")
+    page.wait_for_function("() => window.__door.progress > 0.999")
+    rolar_ate_card(page, 0)
+    page.wait_for_function(f"() => ({cel})() < -50")
+    check("porta aberta: a tela do celular desce", True)
+    context.close()
+
+
 def test_parado(browser):
     for largura in (1440, 390):
         for tier, opcoes in (("estatico", {}), ("completo", {"reduced_motion": "reduce"})):
@@ -162,6 +189,7 @@ if __name__ == "__main__":
             test_imagens_carregam_e_layout,
             test_descida_hover_pc,
             test_descida_entrada_celular,
+            test_celular_so_desce_com_a_porta_aberta,
             test_parado,
             test_resize_no_meio,
         ):

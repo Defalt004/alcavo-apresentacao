@@ -58,18 +58,39 @@ export default function useDeviceScroll(ref, tier) {
         });
       });
     } else {
+      // Dentro da porta (leve) as demonstrações entram na tela encolhidas e transparentes enquanto ela
+      // abre: o observador só junta candidatos, e a descida espera o aparelho em tamanho real e visível.
+      // A porta do leve anda com a rolagem, então a conferência se repete a cada rolagem.
+      const candidatos = new Set();
+      const pronto = (el) =>
+        !el.closest('[data-inside-off]') && el.getBoundingClientRect().width >= 0.95 * el.offsetWidth;
+      let quadro = 0;
+      const conferir = () => {
+        quadro = 0;
+        candidatos.forEach((el) => {
+          if (!pronto(el)) return;
+          descer(el.closest('article.demo'));
+          candidatos.delete(el);
+          io.unobserve(el);
+        });
+      };
+      const aoRolar = () => {
+        if (!quadro && candidatos.size) quadro = requestAnimationFrame(conferir);
+      };
       const io = new IntersectionObserver(
         (entradas) => {
-          entradas.forEach((e) => {
-            if (!e.isIntersecting) return;
-            descer(e.target.closest('article.demo'));
-            io.unobserve(e.target);
-          });
+          entradas.forEach((e) => (e.isIntersecting ? candidatos.add(e.target) : candidatos.delete(e.target)));
+          conferir();
         },
         { threshold: 0.5 },
       );
       cards.forEach((card) => io.observe(card.querySelector('.demo-aparelhos')));
-      limpar.push(() => io.disconnect());
+      window.addEventListener('scroll', aoRolar, { passive: true });
+      limpar.push(() => {
+        io.disconnect();
+        window.removeEventListener('scroll', aoRolar);
+        cancelAnimationFrame(quadro);
+      });
     }
 
     // Mudou a largura (não a altura da barra do celular): as molduras mudam de tamanho; volta ao topo.

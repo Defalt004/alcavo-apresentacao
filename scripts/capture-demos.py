@@ -21,6 +21,10 @@ SITES = {
     "ana-lucas": "https://dentista-pied.vercel.app/?tier=leve",
 }
 
+# Limite próprio por site e perfil (px na largura capturada). O LUSTRO no PC para antes da seção de
+# pacotes: o título "Três pacotes, preços de..." seria o último quadro da descida numa página sem valores.
+LIMITES = {("lustro", "pc"): 5100}
+
 PERFIS = {
     "pc": {"viewport": {"width": 1440, "height": 900}, "limite": 5400, "largura": 1200},
     "cel": {"viewport": {"width": 390, "height": 844}, "limite": 3400, "largura": 390,
@@ -52,7 +56,7 @@ def tela_pronta(page) -> None:
     page.wait_for_function("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
 
 
-def capturar(browser, url: str, perfil: dict) -> Image.Image:
+def capturar(browser, url: str, perfil: dict, limite: int) -> Image.Image:
     context = browser.new_context(viewport=perfil["viewport"], reduced_motion="reduce", **perfil.get("extra", {}))
     page = context.new_page()
     resposta = page.goto(url, wait_until="networkidle", timeout=60000)
@@ -61,7 +65,7 @@ def capturar(browser, url: str, perfil: dict) -> Image.Image:
     pronta(page)
     largura = perfil["viewport"]["width"]
     janela = perfil["viewport"]["height"]
-    total = min(page.evaluate("() => document.documentElement.scrollHeight"), perfil["limite"])
+    total = min(page.evaluate("() => document.documentElement.scrollHeight"), limite)
     folha = Image.new("RGB", (largura, total))
     alvo = 0
     primeira = True
@@ -92,7 +96,7 @@ def main() -> int:
         for nome, url in SITES.items():
             for sufixo, perfil in PERFIS.items():
                 try:
-                    folha = capturar(browser, url, perfil)
+                    folha = capturar(browser, url, perfil, LIMITES.get((nome, sufixo), perfil["limite"]))
                 except Exception as erro:  # noqa: BLE001
                     print(f"ERRO: {nome}-{sufixo}: {str(erro).splitlines()[0]}")
                     return 1

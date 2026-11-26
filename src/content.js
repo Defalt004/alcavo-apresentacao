@@ -51,7 +51,7 @@ export const demos = [
     destaque: 'Uma cena em 3D que acompanha a rolagem da página.',
     url: 'https://lustro-seven.vercel.app/',
     imagemPc: '/demos/lustro-pc.webp',
-    alturaPc: 4500,
+    alturaPc: 4250,
     imagemCel: '/demos/lustro-cel.webp',
     alturaCel: 3400,
     pendente: false,
