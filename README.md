@@ -1,22 +1,62 @@
-# Alcavo, landing (Site06)
+<div align="center">
 
-Landing de uma página da Alcavo: sites para negócios locais, com a conversa no WhatsApp.
-Next.js (exportação estática), GSAP e Lenis. Endereço de produção: a definir.
+# Alcavo · Apresentação
 
-## Rodar
+**Versão da landing da Alcavo feita para mensagens de primeiro contato: mostra os sites prontos e tira dúvidas, sem valores.**
 
-No Windows, dê dois cliques em `Abrir Site06.cmd`. O arquivo prepara o site e abre a prévia no navegador.
-Feche a janela do inicializador para encerrar a prévia.
+[![Ver o site](https://img.shields.io/badge/ver_o_site-alcavo--apresentacao.vercel.app-D98E04?style=for-the-badge)](https://alcavo-apresentacao.vercel.app)
 
-Para trabalhar com o servidor de testes na porta 4181:
+![Next.js](https://img.shields.io/badge/Next.js-000?logo=nextdotjs&logoColor=fff)
+![GSAP](https://img.shields.io/badge/GSAP-0AE448?logo=greensock&logoColor=000)
+![Lenis](https://img.shields.io/badge/Lenis-smooth_scroll-111)
+![Docker](https://img.shields.io/badge/Docker-nginx-2496ED?logo=docker&logoColor=fff)
+![Testes](https://img.shields.io/badge/testes-Node_+_Playwright-2EAD33?logo=playwright&logoColor=fff)
 
-    npm install
-    npm run fresh      # compila e sobe em http://127.0.0.1:4181
+<img src="public/share.jpg" alt="Capa da página de apresentação da Alcavo" width="820">
 
-## Testar
+</div>
 
-    npm test                              # lógica (Node)
-    python -P tests-browser/run_all.py    # navegador (Playwright), 1440 e 390 px
+## O que é
 
-`?tier=completo|leve|estatico` força o nível de animação. Instruções do projeto em
-`CLAUDE.md`; estado e pendências em `CONTINUIDADE.md`.
+Uma cópia da [landing da Alcavo](https://github.com/Defalt004/alcavo00) adaptada para outro momento da venda. O link vai em mensagens para donos de negócios locais: a pessoa abre, rola, vê os exemplos e volta para conversar. Por isso a página precisa impressionar e responder dúvidas rápidas, sem falar de preço logo de cara.
+
+Ela mantém o conceito **"a porta se abre"**: o arco do topo cresce com a rolagem até virar a tela inteira e revela as demonstrações.
+
+## O que muda em relação à landing
+
+- A seção de planos vira **"Três tamanhos de site"**, com uma tabela do que cada tamanho inclui e exemplos que levam à demonstração correspondente.
+- **Demonstrações em moldura de PC com o celular sobreposto**: as duas capturas descem juntas ao passar o mouse; no celular, o aparelho desce quando aparece na tela.
+- **Dúvidas frequentes** começando por "Quanto custa?" e "Isso serve para o meu tipo de negócio?".
+- **Fora do Google de propósito:** `noindex, nofollow` no HTML e no cabeçalho, `robots.txt` com `Disallow: /`, sem sitemap e sem Pixel da Meta.
+
+## Como rodar
+
+No Windows, dê dois cliques em `Abrir Site06.cmd`. Ou, pelo terminal (Node 22):
+
+```bash
+npm install
+npm run fresh      # compila e sobe em http://127.0.0.1:4181
+```
+
+## Testes
+
+```bash
+npm test                              # lógica (node:test)
+python -P tests-browser/run_all.py    # navegador (Playwright), 1440 px e 390 px
+```
+
+`?tier=completo|leve|estatico` força o nível de animação.
+
+## Estrutura
+
+```
+src/sections/   seções (Door, Demos, Precos, Duvidas...)
+src/lib/        porta, encaixe do arco, nível de animação, movimento
+src/content.js  textos, tamanhos e demonstrações
+scripts/        capturas das demonstrações e geração de vercel.json
+docs/           documento de design e plano
+```
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). A marca Alcavo, os textos e as imagens pertencem ao autor.
